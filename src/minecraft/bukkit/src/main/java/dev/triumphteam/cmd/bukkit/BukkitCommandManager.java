@@ -133,8 +133,7 @@ public final class BukkitCommandManager<S> extends CommandManager<BukkitCommandM
         final RootCommandProcessor<CommandSender, S, String> processor = new RootCommandProcessor<>(
                 command,
                 getRegistryContainer(),
-                getCommandOptions(),
-                this
+                getCommandOptions()
         );
 
         final String name = processor.getName();
@@ -145,8 +144,6 @@ public final class BukkitCommandManager<S> extends CommandManager<BukkitCommandM
         final InternalRootCommand<CommandSender, S, String> rootCommand = bukkitCommand.getRootCommand();
 
         rootCommand.addCommands(command, processor.commands(rootCommand));
-
-        // TODO: ALIASES
     }
 
     private @NonNull TriumphCommand<S> createAndRegisterCommand(

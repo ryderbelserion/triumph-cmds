@@ -31,4 +31,8 @@ tasks {
     test {
         isEnabled = false
     }
+
+    jar {
+        isEnabled = false
+    }
 }

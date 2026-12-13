@@ -17,4 +17,8 @@ tasks {
 
         minecraftVersion(libs.versions.minecraft.get())
     }
+
+    shadowJar {
+        dependsOn(project(":triumph-cmds-bukkit").tasks.shadowJar)
+    }
 }

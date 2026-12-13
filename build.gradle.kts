@@ -11,14 +11,18 @@ tasks.register("publishLocally") {
     description = "Publishes the library to the local repository!"
     group = "triumph-cmds"
 
-    dependsOn(subprojects.filter { !it.name.contains("example") }.map { it.tasks.matching { it.name == "publishToMavenLocal" } })
+    notCompatibleWithConfigurationCache("The publish task is incompatible with the configuration cache.")
+
+    dependsOn(subprojects.map { subproject -> subproject.tasks.matching { project -> project.name == "publishToMavenLocal" } })
 }
 
 tasks.register("publish") {
     description = "Publishes the library to the remote repository!"
     group = "triumph-cmds"
 
-    dependsOn(subprojects.filter { !it.name.contains("example") }.map { it.tasks.matching { it.name == "publish" } })
+    notCompatibleWithConfigurationCache("The publish task is incompatible with the configuration cache.")
+
+    dependsOn(subprojects.map { subproject -> subproject.tasks.matching { project -> project.name == "publish" } })
 }
 
 /*val path = projectDir.resolve("src")
@@ -33,7 +37,3 @@ patcher {
 
     group = "feather-patcher"
 }*/
-
-tasks.withType<Test> {
-    isEnabled = false
-}
