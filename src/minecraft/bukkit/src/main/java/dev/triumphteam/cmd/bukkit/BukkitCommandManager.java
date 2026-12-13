@@ -33,7 +33,7 @@ public final class BukkitCommandManager<S> extends CommandManager<BukkitCommandM
             @NonNull final BukkitCommandOptions<S> commandOptions,
             @NonNull final RegistryContainer<CommandSender, S, String> registryContainer
     ) {
-        super(commandOptions, registryContainer);
+        super(commandOptions, registryContainer, plugin.getComponentLogger());
 
         this.plugin = plugin;
         this.server = this.plugin.getServer();
@@ -133,7 +133,8 @@ public final class BukkitCommandManager<S> extends CommandManager<BukkitCommandM
         final RootCommandProcessor<CommandSender, S, String> processor = new RootCommandProcessor<>(
                 command,
                 getRegistryContainer(),
-                getCommandOptions()
+                getCommandOptions(),
+                this
         );
 
         final String name = processor.getName();

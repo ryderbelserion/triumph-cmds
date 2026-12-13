@@ -7,9 +7,7 @@ rootProject.name = "triumph-cmds"
 listOf(
     "src/examples/bukkit" to "bukkit-example",
     "src/minecraft/bukkit" to "bukkit",
-    "src/core" to "core",
-
-    "common" to "common"
+    "src/core" to "core"
 ).forEach {
     val path = it.first
 

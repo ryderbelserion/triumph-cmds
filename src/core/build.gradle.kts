@@ -1,10 +1,8 @@
 plugins {
     `config-publish`
-    `java-plugin`
+    `paper-plugin`
 }
 
 dependencies {
-    compileOnly(libs.guava)
-
     api(libs.jspecify)
 }

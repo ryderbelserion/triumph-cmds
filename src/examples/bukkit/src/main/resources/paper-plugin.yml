@@ -1,0 +1,10 @@
+name: 'TriumphCmds'
+main: 'dev.triumphteam.bukkit.example.ExamplePlugin'
+
+version: '1.0.0'
+api-version: '26.3'
+description: 'a test plugin'
+
+authors: [ ryderbelserion ]
+
+folia-supported: true

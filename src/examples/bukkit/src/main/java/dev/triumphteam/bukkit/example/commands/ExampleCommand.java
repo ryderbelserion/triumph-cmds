@@ -26,71 +26,48 @@ public class ExampleCommand {
     @Command(value = "foo", alias = "foobar")
     @NamedArguments("query-parameters")
     public void executeFoo(final CommandSender sender, @Suggestion("people") final String name, final Arguments age) {
-        System.out.println(name);
-        System.out.println(age);
-        System.out.println(age.getArgument("r", Integer.class));
-        sender.sendMessage("foo");
+        sender.sendRichMessage("<red>Name: %s, Age: %s".formatted(name, age.getArgument("r", Integer.class).orElse(-1)));
     }
 
     // Allowing a return type for commands where you can send messages using the internal registry.
     // Success will act like it was returning void, failure has a factory to send messages and create message contexts.
     @Command
     public CommandExecuteResult<CommandSender> execute(final CommandSender sender) {
-        sender.sendMessage("executed");
-        return CommandExecuteResult.failure((messageSender, sender1, meta) -> {
-            messageSender.sendMessage(MessageKey.UNKNOWN_COMMAND, sender1, new InvalidCommandContext(meta, "", "example"));
-        });
+        sender.sendRichMessage("<red>Sent!");
+
+        return CommandExecuteResult.failure((messageSender, sender1, meta) -> messageSender.sendMessage(MessageKey.UNKNOWN_COMMAND, sender1, new InvalidCommandContext(meta, "", "example")));
     }
 
     @Command("bar")
-    public void executeBar(final CommandSender sender, final String name, final int age) {
-        sender.sendMessage("bar");
+    public void executeBar(final CommandSender sender, @Suggestion("people") final String name, @Suggestion("radius") final int age) {
+        sender.sendRichMessage("<red>Name: %s, Age: %s".formatted(name, age));
     }
 
-    @Command("no-args")
+    @Command(value = "no-args", alias = "no-args-alias")
     public class SubCommand {
 
         @Command
         public void execute(final CommandSender sender) {
-            sender.sendMessage("no-args");
+            sender.sendRichMessage("<red>There is no arguments!");
         }
 
-        @Command("foo")
-        public void executeFoo(final CommandSender sender, final String name, final int age) {
-            sender.sendMessage("no-args foo");
+        @Command(value = "foo", alias = "foo-inner-alias")
+        public void executeFoo(final CommandSender sender, @Suggestion("people") final String name, @Suggestion("radius") final int age) {
+            sender.sendRichMessage("<red>Name: %s, Age: %s".formatted(name, age));
         }
 
-        @Command("inner")
+        @Command(value = "inner", alias = "inner-alias")
         public class SubSubCommand {
 
             @Command
-            public void executeFoo(final CommandSender sender, final String name) {
-                sender.sendMessage("no-args inner");
+            public void executeFoo(final CommandSender sender, @Suggestion("people") final String name) {
+                sender.sendRichMessage("<red>Name: %s".formatted(name));
             }
 
-            @Command("foo")
-            public void executeFoo(final CommandSender sender, final String name, final int age, final List<String> argies) {
-                sender.sendMessage("no-args inner foo");
+            @Command(value = "foo", alias = "other-alias")
+            public void executeFoo(final CommandSender sender, @Suggestion("people") final String name, @Suggestion("radius") final int age) {
+                sender.sendRichMessage("<red>Name: %s, Age: %s".formatted(name, age));
             }
         }
     }
-
-    /*@Command
-    public class ArgsCommand {
-        private final String arg;
-
-        public ArgsCommand(final String arg) {
-            this.arg = arg;
-        }
-
-        @Command
-        public void execute(final CommandSender sender) {
-            sender.sendMessage("arg default");
-        }
-
-        @Command("foo")
-        public void executeFoo(final CommandSender sender, final String name, final int age) {
-            sender.sendMessage("arg foo");
-        }
-    }*/
 }

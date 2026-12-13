@@ -21,7 +21,7 @@ public class InternalRootCommand<D, S, ST> extends InternalParentCommand<D, S, S
         this.name = processor.getName();
         this.description = getMeta().getOrDefault(MetaKey.DESCRIPTION, "");
         this.aliases = processor.getAliases();
-        this.syntax = "/" + name;
+        this.syntax = "/" + this.name;
     }
 
     public void execute(

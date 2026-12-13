@@ -19,6 +19,8 @@ import dev.triumphteam.cmd.core.requirement.RequirementResolver;
 import dev.triumphteam.cmd.core.suggestion.SuggestionKey;
 import dev.triumphteam.cmd.core.suggestion.SuggestionMethod;
 import dev.triumphteam.cmd.core.suggestion.SuggestionResolver;
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.jspecify.annotations.NonNull;
 import java.util.Arrays;
 import java.util.List;
@@ -29,9 +31,13 @@ public abstract class CommandManager<M extends CommandManager<M, O, D, S, ST>, O
     private final SuggestionMapper<ST> suggestionMapper;
     private final O commandOptions;
 
+    protected final MiniMessage instance = MiniMessage.miniMessage();
+    protected final ComponentLogger logger;
+
     public CommandManager(
             @NonNull final O commandOptions,
-            @NonNull final RegistryContainer<D, S, ST> registryContainer
+            @NonNull final RegistryContainer<D, S, ST> registryContainer,
+            @NonNull final ComponentLogger logger
     ) {
 
         // Accept the setup consumer to easily set up the manager.
@@ -40,6 +46,8 @@ public abstract class CommandManager<M extends CommandManager<M, O, D, S, ST>, O
         this.suggestionMapper = commandOptions.getCommandExtensions().getSuggestionMapper();
 
         commandOptions.getSetup().accept(getThis());
+
+        this.logger = logger;
     }
 
     protected abstract @NonNull M getThis();
@@ -322,5 +330,17 @@ public abstract class CommandManager<M extends CommandManager<M, O, D, S, ST>, O
 
     protected @NonNull final O getCommandOptions() {
         return this.commandOptions;
+    }
+
+    public void error(final String message, final Object... args) {
+        this.logger.error(this.instance.deserialize(message), args);
+    }
+
+    public void warn(final String message, final Object... args) {
+        this.logger.warn(this.instance.deserialize(message), args);
+    }
+
+    public void info(final String message, final Object... args) {
+        this.logger.info(this.instance.deserialize(message), args);
     }
 }

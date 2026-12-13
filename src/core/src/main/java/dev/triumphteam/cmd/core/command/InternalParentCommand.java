@@ -16,6 +16,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import static java.util.Collections.emptyList;
@@ -98,12 +99,37 @@ public abstract class InternalParentCommand<D, S, ST> implements InternalCommand
         leafCommand.execute(sender, instanceSupplier, leafCommand.mapArguments(arguments));
     }
 
+    public List<ST> collect(@NonNull final Predicate<? super Map.Entry<String, InternalCommand<D, S, ST>>> predicate, final boolean peekAliases) {
+        final List<ST> values = this.suggestionMapper.map(this.commands.entrySet().stream()
+                .filter(predicate)
+                .map(Map.Entry::getKey)
+                .toList());
+
+        final List<ST> collection = new ArrayList<>(values);
+
+        if (peekAliases) {
+            final List<ST> aliases = this.suggestionMapper.map(this.commands.entrySet().stream()
+                    .filter(predicate).flatMap(mapper -> mapper.getValue().getAliases().stream()).toList());
+
+            collection.addAll(aliases);
+        }
+
+        return collection;
+    }
+
     public @NonNull List<ST> suggestions(
             @NonNull final S sender,
             @NonNull final Deque<String> arguments
     ) {
         final String argument = arguments.peek();
-        if (argument == null) return emptyList();
+
+        if (argument == null) {
+            return collect(option -> {
+                final InternalCommand<D, S, ST> value = option.getValue();
+
+                return !value.isDefault() && value.getCommandSettings().testRequirements(sender, this.meta, this.senderExtension);
+            }, true);
+        }
 
         final InternalCommand<D, S, ST> command = findCommand(sender, arguments, false);
 
@@ -118,8 +144,7 @@ public abstract class InternalParentCommand<D, S, ST> implements InternalCommand
                             .filter(it -> it.getKey().startsWith(argument))
                             // Only use the names.
                             .map(Map.Entry::getKey)
-                            .collect(Collectors.toList())
-            );
+                            .collect(Collectors.toList()));
         }
 
         if (command instanceof InternalBranchCommand<D, S, ST> result) {
@@ -132,7 +157,6 @@ public abstract class InternalParentCommand<D, S, ST> implements InternalCommand
 
         return leaf.suggestions(sender, new ArrayList<>(arguments));
     }
-
 
     public @Nullable InternalCommand<D, S, ST> findCommand(
             @NonNull final S sender,
@@ -156,9 +180,11 @@ public abstract class InternalParentCommand<D, S, ST> implements InternalCommand
         }
 
         final InternalCommand<D, S, ST> command = safelyGetCommandByName(name);
+
         if (command != null) {
             // Pop the command out of the argument list and returns it
             arguments.pop();
+
             return command;
         }
 
@@ -219,7 +245,7 @@ public abstract class InternalParentCommand<D, S, ST> implements InternalCommand
         return this.meta;
     }
 
-    protected @NonNull MessageRegistry<S> getMessageRegistry() {
+    public @NonNull MessageRegistry<S> getMessageRegistry() {
         return this.messageRegistry;
     }
 

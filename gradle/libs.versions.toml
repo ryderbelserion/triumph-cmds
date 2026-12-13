@@ -4,9 +4,12 @@ paperweight = "2.0.0-beta.24" # https://github.com/PaperMC/paperweight
 run-paper = "3.1.0" # https://github.com/jpenilla/run-task
 paper = "26.3.build.+" # https://github.com/PaperMC/Paper
 
+## Minecraft API
+minecraft = "26.3" # https://minecraft.net
+
 ## Gradle API
 fix-javadoc = "1.19" # https://github.com/mfnalex/gradle-fix-javadoc-plugin
-feather = "0.9.0" # https://github.com/ryderbelserion/Feather
+feather = "0.11.0" # https://github.com/ryderbelserion/Feather
 shadow = "9.6.1" # https://github.com/GradleUp/shadow
 
 ## Annotations API
