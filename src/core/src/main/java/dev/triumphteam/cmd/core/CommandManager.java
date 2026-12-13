@@ -39,7 +39,6 @@ public abstract class CommandManager<M extends CommandManager<M, O, D, S, ST>, O
             @NonNull final RegistryContainer<D, S, ST> registryContainer,
             @NonNull final ComponentLogger logger
     ) {
-
         // Accept the setup consumer to easily set up the manager.
         this.registryContainer = registryContainer;
         this.commandOptions = commandOptions;

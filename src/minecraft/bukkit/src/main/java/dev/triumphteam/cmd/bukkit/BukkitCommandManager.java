@@ -152,7 +152,7 @@ public final class BukkitCommandManager<S> extends CommandManager<BukkitCommandM
     ) {
         final TriumphCommand<S> command = new TriumphCommand<>(processor);
 
-        this.plugin.registerCommand(name, command);
+        this.plugin.registerCommand(name, command.getRootCommand().getAliases(), command);
 
         return command;
     }
